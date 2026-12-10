@@ -141,7 +141,7 @@ This repository helps me:
 
 ## 🙋‍♂️ Author
 
-**Ankit Parekh Rai**
+**Ankit Parekh**
 
 - GitHub: [https://github.com/AnkitParekh007](https://github.com/AnkitParekh007)
 - LeetCode: [https://leetcode.com/u/ankit77parekh/](https://leetcode.com/u/ankit77parekh/)
