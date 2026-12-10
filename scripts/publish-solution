@@ -1,0 +1,182 @@
+#!/usr/bin/env python3
+"""Publish a locally saved, accepted coding solution through Git."""
+
+import argparse
+import fcntl
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+REPOS = {
+    "leetcode": "leetcode-ops",
+    "gfg": "geekforgeek-ops",
+    "hackerrank": "hackerRank-ops",
+}
+DEFAULT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def git(repo, *args, capture=False):
+    return subprocess.run(
+        ["git", "-C", str(repo), *args],
+        check=True,
+        text=True,
+        stdout=subprocess.PIPE if capture else None,
+    ).stdout
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("platform", choices=REPOS)
+    parser.add_argument("slug", help="Problem slug from the platform")
+    parser.add_argument("source", type=Path, help="Path to the accepted local source file")
+    parser.add_argument("--id", type=int, help="LeetCode problem number")
+    parser.add_argument("--topic", help="GeeksforGeeks topic folder")
+    parser.add_argument("--track", help="HackerRank track folder")
+    parser.add_argument("--domain", help="HackerRank domain folder")
+    parser.add_argument("--title", help="Title for a new problem README")
+    parser.add_argument("--url", help="Problem URL for a new README")
+    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Parent of the three clones")
+    parser.add_argument("--dry-run", action="store_true", help="Show the destination using the local checkout")
+    args = parser.parse_args()
+
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", args.slug):
+        parser.error("use a lowercase, hyphen-separated problem slug")
+
+    fields = {
+        "leetcode": {"id"},
+        "gfg": {"topic"},
+        "hackerrank": {"track", "domain"},
+    }
+    needed = fields[args.platform]
+    provided = {key for key in ("id", "topic", "track", "domain") if getattr(args, key) is not None}
+    if needed != provided:
+        flags = " ".join("--" + key for key in sorted(needed))
+        parser.error(f"{args.platform} requires {flags}")
+    if args.id is not None and args.id < 1:
+        parser.error("--id must be positive")
+    for name in (args.topic, args.track, args.domain):
+        if name is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _()-]*", name):
+            parser.error("use one directory name per topic, track, or domain")
+    if args.title and len(args.title.splitlines()) != 1:
+        parser.error("--title must be a single line")
+    if args.url and not re.fullmatch(r"https://[^\s<>]+", args.url):
+        parser.error("--url must be an HTTPS link")
+    return args
+
+
+def problem_path(args):
+    if args.platform == "leetcode":
+        return Path("Solutions", f"{args.id:04d}-{args.slug}")
+    if args.platform == "gfg":
+        return Path(args.topic, args.slug)
+    return Path(args.track, args.domain, args.slug)
+
+
+def next_solution(directory, extension, source):
+    base = re.escape(directory.name)
+    pattern = re.compile(rf"{base}(?:_([0-9]+))?(\.[^.]+)")
+    version = 0
+    for file in sorted(directory.glob(f"{directory.name}*")):
+        match = pattern.fullmatch(file.name)
+        if not match or file.is_symlink() or not file.is_file():
+            continue
+        number, suffix = match.groups()
+        if suffix.lower() == extension and file.read_bytes() == source:
+            return file, True
+        version = max(version, int(number or 1))
+    return directory / f"{directory.name}_{version + 1}{extension}", False
+
+
+def prepare_repo(repo):
+    if git(repo, "status", "--porcelain", capture=True):
+        raise ValueError(f"{repo.name} has local changes. Commit or stash them before publishing.")
+    if git(repo, "branch", "--show-current", capture=True).strip() != "main":
+        raise ValueError(f"Switch {repo.name} to main before publishing.")
+    git(repo, "fetch", "--no-tags", "origin", "main")
+    remote = git(repo, "rev-parse", "FETCH_HEAD", capture=True).strip()
+    ahead = git(repo, "rev-list", "--count", f"{remote}..HEAD", capture=True).strip()
+    if ahead != "0":
+        raise ValueError(f"{repo.name} has unpublished commits. Review and push them before publishing.")
+    git(repo, "merge", "--ff-only", remote)
+
+
+def commit_solution(repo, path, readme, source, args):
+    title = args.title or args.slug.replace("-", " ").title()
+    files = [(path, source)]
+    if not readme.exists():
+        url = args.url
+        if not url and args.platform in {"leetcode", "hackerrank"}:
+            url = {
+                "leetcode": f"https://leetcode.com/problems/{args.slug}/",
+                "hackerrank": f"https://www.hackerrank.com/challenges/{args.slug}/problem",
+            }[args.platform]
+        link = f"\n[Problem statement](<{url}>)\n" if url else ""
+        files.append((readme, f"# {title}\n{link}".encode()))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    created = []
+    original_head = git(repo, "rev-parse", "HEAD", capture=True)
+    try:
+        for file, data in files:
+            with file.open("xb") as handle:
+                created.append(file.relative_to(repo))
+                handle.write(data)
+        git(repo, "add", "--", *created)
+        git(repo, "commit", "--only", "-m", f"Add accepted solution for {title}", "--", *created)
+    except (OSError, subprocess.CalledProcessError):
+        if created and git(repo, "rev-parse", "HEAD", capture=True) == original_head:
+            git(repo, "reset", "-q", "HEAD", "--", *created)
+            for file in created:
+                (repo / file).unlink()
+        raise
+    try:
+        git(repo, "push", "origin", "HEAD:refs/heads/main")
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"The solution was committed locally. From {repo}, retry with git push origin main.") from error
+    print(f"Published {repo.name}/{path.relative_to(repo)}")
+
+
+def publish(repo, args, extension, source):
+    directory = repo / problem_path(args)
+    if not args.dry_run:
+        prepare_repo(repo)
+    if directory.resolve() != directory:
+        raise ValueError("The problem folder must not contain symlinked directories.")
+    path, duplicate = next_solution(directory, extension, source)
+    relative_path = path.relative_to(repo)
+    if duplicate:
+        print(f"Already published in {repo.name}/{relative_path}")
+    elif args.dry_run:
+        print(f"Would publish {repo.name}/{relative_path}")
+    else:
+        commit_solution(repo, path, directory / "README.md", source, args)
+
+
+def main():
+    args = parse_args()
+    try:
+        extension = args.source.suffix.lower()
+        if not re.fullmatch(r"\.[a-z0-9]+", extension):
+            raise ValueError("Give the source file a language extension such as .cpp or .py.")
+        source = args.source.read_bytes()
+        if not source.strip():
+            raise ValueError("The source file is empty.")
+        repo = (args.root / REPOS[args.platform]).resolve(strict=True)
+        if Path(git(repo, "rev-parse", "--show-toplevel", capture=True).strip()).resolve() != repo:
+            raise ValueError(f"Expected a Git checkout at {repo}.")
+        if args.dry_run:
+            publish(repo, args, extension, source)
+        else:
+            lock = git(repo, "rev-parse", "--git-path", "publish-solution.lock", capture=True).strip()
+            with (repo / lock).open("a") as handle:
+                fcntl.flock(handle, fcntl.LOCK_EX)
+                publish(repo, args, extension, source)
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        print(f"publish-solution: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

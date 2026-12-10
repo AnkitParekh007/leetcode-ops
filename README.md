@@ -1,7 +1,7 @@
 <h1 align="center">🚀 LeetCode Solutions</h1>
 
 <p align="center">
-  A curated collection of my accepted <strong>LeetCode</strong> solutions, automatically synced to GitHub using the Chrome extension <strong>CodeHub Sync</strong>.
+  A curated collection of my accepted <strong>LeetCode</strong> solutions.
 </p>
 
 <p align="center">
@@ -9,7 +9,6 @@
     <img src="https://img.shields.io/badge/Platform-LeetCode-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" />
   </a>
   <img src="https://img.shields.io/badge/Language-C++-00599C?style=for-the-badge&logo=cplusplus" alt="Language" />
-  <img src="https://img.shields.io/badge/Automation-CodeHub%20Sync-success?style=for-the-badge" alt="Automation" />
 </p>
 
 <p align="center">
@@ -26,8 +25,6 @@
 ## 📖 About
 
 This repository contains my accepted solutions to **LeetCode** coding problems.
-
-Every solution is **automatically committed** using the Chrome extension **CodeHub Sync**, making this repository a continuously updated archive of my coding interview preparation and Data Structures & Algorithms practice.
 
 ---
 
@@ -64,49 +61,30 @@ Each problem directory contains:
 
 ---
 
-## ⚙️ Automation Workflow
+## Publish an accepted solution
 
-```text
-Solve Problem on LeetCode
-            │
-            ▼
-Accepted Submission
-            │
-            ▼
-CodeHub Sync Chrome Extension
-            │
-            ▼
-Extracts:
-• Problem Title
-• Description
-• Difficulty
-• Tags
-• Accepted Code
-            │
-            ▼
-Creates Folder Structure
-            │
-            ▼
-Commits & Pushes to GitHub
+The [publish-solution command](scripts/publish-solution) uses Python 3 and your existing Git authentication. Clone the three solution repos under one parent directory. To run it by name, link it from the LeetCode checkout into a directory on your PATH.
+
+```sh
+mkdir -p "$HOME/.local/bin"
+ln -s "$(pwd)/scripts/publish-solution" "$HOME/.local/bin/publish-solution"
 ```
 
-No manual uploads required.
+Run the following commands from any directory after the corresponding platform accepts your source file. Keep the source files outside the destination checkout.
 
----
+```sh
+publish-solution leetcode two-sum ~/practice/two-sum.cpp --id 1
+publish-solution gfg adding-one ~/practice/adding-one.cpp --topic Arrays
+publish-solution hackerrank solve-me-first ~/practice/solve-me-first.cpp --track Algorithms --domain Warmup
+```
 
-## 🛠️ Tech Stack
-
-- JavaScript
-- Chrome Extension APIs
-- GitHub REST API
-- LeetCode
-- Git
+Use the existing topic, track, and domain folder names. Add `--dry-run` to preview the destination using your local checkout. For a new problem README, `--title` and `--url` record the problem’s title and link. The command reuses an existing README, skips matching source files, and saves a new numbered version for different code.
 
 ---
 
 ## ✨ Features
 
-- ✅ Automatic GitHub synchronization
+- ✅ Publish through Git after acceptance
 - ✅ Organized topic-wise repository
 - ✅ Problem description included
 - ✅ Accepted solutions only
@@ -139,8 +117,6 @@ This repository helps me:
 <div align="center">
 
 ⭐ If you found this repository useful, consider giving it a star!
-
-Made with ❤️ using **CodeHub Sync**
 
 </div>
 
