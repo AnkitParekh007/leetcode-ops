@@ -143,8 +143,8 @@ This repository helps me:
 
 **Kishan Kumar Rai**
 
-- GitHub: https://github.com/kishanrajput23
-- LeetCode: https://leetcode.com/u/kishanrajput23/
+- GitHub: [https://github.com/kishanrajput23](https://github.com/AnkitParekh007)
+- LeetCode: [https://leetcode.com/u/kishanrajput23/](https://leetcode.com/u/ankit77parekh/)
 
 ---
 
