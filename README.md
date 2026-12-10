@@ -144,7 +144,7 @@ This repository helps me:
 **Ankit Parekh Rai**
 
 - GitHub: [https://github.com/AnkitParekh007](https://github.com/AnkitParekh007)
-- LeetCode: [https://github.com/AnkitParekh007/](https://leetcode.com/u/ankit77parekh/)
+- LeetCode: [https://leetcode.com/u/ankit77parekh/](https://leetcode.com/u/ankit77parekh/)
 
 ---
 
