@@ -18,8 +18,6 @@
   <img src="https://visitor-badge.laobi.icu/badge?page_id=AnkitParekh007.leetcode-ops" alt="Visitors" />
 </p>
 
-<img width="1536" height="1024" alt="LeetCode" src="https://github.com/user-attachments/assets/7e81c4e6-5e6b-4f2b-ba76-16099efa5250" />
-
 ---
 
 ## 📖 About
