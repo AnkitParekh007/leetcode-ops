@@ -1,122 +1,54 @@
-<h1 align="center">🚀 LeetCode Solutions</h1>
+<div align="center">
 
-<p align="center">
-  A curated collection of my accepted <strong>LeetCode</strong> solutions.
-</p>
+# LeetCode Solutions
 
-<p align="center">
-  <a href="https://leetcode.com/u/ankit77parekh/">
-    <img src="https://img.shields.io/badge/Platform-LeetCode-FFA116?style=for-the-badge&logo=leetcode&logoColor=white" alt="LeetCode" />
-  </a>
-  <img src="https://img.shields.io/badge/Language-C++-00599C?style=for-the-badge&logo=cplusplus" alt="Language" />
-</p>
+Accepted solutions from my LeetCode practice, with a browsable topic index below.
 
-<p align="center">
-  <img src="https://img.shields.io/github/repo-size/AnkitParekh007/leetcode-ops?style=flat-square" alt="Repo Size" />
-  <img src="https://img.shields.io/github/last-commit/AnkitParekh007/leetcode-ops?style=flat-square" alt="Last Commit" />
-  <img src="https://img.shields.io/github/stars/AnkitParekh007/leetcode-ops?style=flat-square" alt="Stars" />
-  <img src="https://visitor-badge.laobi.icu/badge?page_id=AnkitParekh007.leetcode-ops" alt="Visitors" />
-</p>
+[![LeetCode](https://img.shields.io/badge/LeetCode-Profile-FFA116?logo=leetcode&logoColor=white)](https://leetcode.com/u/ankit77parekh/)
+![Languages](https://img.shields.io/badge/Languages-C%2B%2B%20%7C%20Python-3776AB?logo=python&logoColor=white)
+![Accepted solutions](https://img.shields.io/badge/Archive-Accepted%20solutions-FFA116)
+
+</div>
 
 ---
 
-## 📖 About
+## About
 
-This repository contains my accepted solutions to **LeetCode** coding problems.
+This repository is a searchable archive of my accepted LeetCode solutions. Each numbered problem folder contains the solution and a README with the problem statement, metadata, and link.
 
----
+## Browse solutions
 
-## 📂 Repository Structure
+- [Open the solution folders](https://github.com/AnkitParekh007/leetcode-ops/tree/main/Solutions)
+- [Browse the topic index](#leetcode-topics)
 
-Each problem gets its own numbered folder inside `Solutions/`, named `XXXX-problem-title`.
-
-```text
-leetcode-ops/
-│
-├── Solutions/
-│   ├── Java/                          # Java solutions
-│   ├── Python/                        # Python solutions
-│   │
-│   ├── 0003-longest-substring-without-repeating-characters/
-│   │   ├── README.md
-│   │   └── 0003-longest-substring-without-repeating-characters.cpp
-│   │
-│   ├── 0007-reverse-integer/
-│   │   ├── README.md
-│   │   └── 0007-reverse-integer.cpp
-│   │
-│   └── ...                            # more numbered problem folders
-│
-├── README.md
-└── stats.json
-```
-
-Each problem directory contains:
-
-- 📄 Problem description
-- 💻 Accepted solution
-- 🏷️ Problem metadata
-
----
+Solutions are kept in `Solutions/`, with individual folders named `XXXX-problem-title`. Older language collections may also be grouped under `Solutions/Python/` or `Solutions/Java/`.
 
 ## Publish an accepted solution
 
-The [publish-solution command](scripts/publish-solution) uses Python 3 and your existing Git authentication. Clone the three solution repos under one parent directory. To run it by name, link it from the LeetCode checkout into a directory on your PATH.
+The shared [`publish-solution` command](scripts/publish-solution) uses Python 3 and your existing Git authentication. Clone the three platform repositories under one parent folder, then make the command available on your `PATH` from the LeetCode checkout:
 
 ```sh
 mkdir -p "$HOME/.local/bin"
 ln -s "$(pwd)/scripts/publish-solution" "$HOME/.local/bin/publish-solution"
 ```
 
-Run the following commands from any directory after the corresponding platform accepts your source file. Keep the source files outside the destination checkout.
+After a platform accepts your solution, publish it from its local source file. Keep source files outside the destination checkout.
 
 ```sh
 publish-solution leetcode two-sum ~/practice/two-sum.cpp --id 1
 publish-solution gfg adding-one ~/practice/adding-one.cpp --topic Arrays
-publish-solution hackerrank solve-me-first ~/practice/solve-me-first.cpp --track Algorithms --domain Warmup
+publish-solution hackerrank solve-me-first ~/practice/solve-me-first.cpp \
+  --track Algorithms --domain Warmup
 ```
 
-Use the existing topic, track, and domain folder names. Add `--dry-run` to preview the destination using your local checkout. For a new problem README, `--title` and `--url` record the problem’s title and link. The command reuses an existing README, skips matching source files, and saves a new numbered version for different code.
+Use existing topic, track, and domain folder names. Add `--dry-run` to preview a destination. Use `--title` and `--url` when creating a problem README. Existing READMEs are reused, duplicate source files are skipped, and alternate solutions get numbered filenames.
+
+## Profiles
+
+- [LeetCode](https://leetcode.com/u/ankit77parekh/)
+- [GitHub](https://github.com/AnkitParekh007)
 
 ---
-
-## ✨ Features
-
-- ✅ Publish through Git after acceptance
-- ✅ Organized topic-wise repository
-- ✅ Problem description included
-- ✅ Accepted solutions only
-- ✅ Clean folder hierarchy
-- ✅ Continuous updates
-
----
-
-## 🎯 Purpose
-
-This repository helps me:
-
-- Track my coding journey
-- Maintain consistency
-- Build a searchable solution archive
-- Prepare for technical interviews
-- Showcase problem-solving skills
-
----
-
-## 🙋‍♂️ Author
-
-**Ankit Parekh**
-
-- GitHub: [https://github.com/AnkitParekh007](https://github.com/AnkitParekh007)
-- LeetCode: [https://leetcode.com/u/ankit77parekh/](https://leetcode.com/u/ankit77parekh/)
-
----
-
-<div align="center">
-
-⭐ If you found this repository useful, consider giving it a star!
-
-</div>
 
 <!---LeetCode Topics Start-->
 # LeetCode Topics
